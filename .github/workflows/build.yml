@@ -7,16 +7,35 @@ jobs:
   build:
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v4
+      - name: Ambil Kernel
+        uses: actions/checkout@v4
         with:
+          depth: 1
+
+      - name: Ambil Toolchain 64-bit
+        uses: actions/checkout@v4
+        with:
+          repository: LineageOS/android_prebuilts_gcc_linux-x86_aarch64_aarch64-linux-android-4.9
+          path: tc64
+          depth: 1
+
+      - name: Ambil Toolchain 32-bit
+        uses: actions/checkout@v4
+        with:
+          repository: LineageOS/android_prebuilts_gcc_linux-x86_arm_arm-linux-androideabi-4.9
+          path: tc32
+          depth: 1
+
+      - name: Ambil Driver RTL8812BU
+        uses: actions/checkout@v4
+        with:
+          repository: ShorterKing/RTL88x2BU-Android-Drivers_rtl8812au
+          path: drv_temp
           depth: 1
 
       - name: Siapkan Alat
         run: |
           sudo apt-get update && sudo apt-get install -y bc bison build-essential flex git libssl-dev libncurses5-dev python3 wget zip
-          P="https://"
-          git clone --depth=1 ${P}github.com tc64
-          git clone --depth=1 ${P}github.com tc32
 
       - name: Siapkan Kernel
         run: |
@@ -29,9 +48,7 @@ jobs:
 
       - name: Buat File Driver
         run: |
-          P="https://"
-          git clone --depth=1 ${P}github.com /tmp/drv
-          cp -r /tmp/drv/RTL88x2BU-Linux-Driver mod_src
+          cp -r drv_temp/RTL88x2BU-Linux-Driver mod_src
           cd mod_src
           sed -i 's/CONFIG_PLATFORM_I386_PC = y/CONFIG_PLATFORM_I386_PC = n/g' Makefile
           sed -i 's/CONFIG_PLATFORM_ARM_ANDROID = n/CONFIG_PLATFORM_ARM_ANDROID = y/g' Makefile
