@@ -52,7 +52,13 @@ jobs:
           cd mod_src
           sed -i 's/CONFIG_PLATFORM_I386_PC = y/CONFIG_PLATFORM_I386_PC = n/g' Makefile
           sed -i 's/CONFIG_PLATFORM_ARM_ANDROID = n/CONFIG_PLATFORM_ARM_ANDROID = y/g' Makefile
-          sed -i 's/(LINUX_VERSION_CODE >= KERNEL_VERSION(4, 12, 0))/(LINUX_VERSION_CODE >= KERNEL_VERSION(4, 9, 0))/g' os_dep/linux/ioctl_cfg80211.c
+          python3 -c '
+          p = "os_dep/linux/ioctl_cfg80211.c"
+          s = open(p).read()
+          s = s.replace("(LINUX_VERSION_CODE >= KERNEL_VERSION(4, 12, 0))", "1")
+          s = s.replace("(LINUX_VERSION_CODE >= KERNEL_VERSION(4,12,0))", "1")
+          open(p, "w").write(s)
+          '
           export ARCH=arm64
           export CROSS_COMPILE=$(dirname $(pwd))/tc64/bin/aarch64-linux-android-
           make -j$(nproc) KSRC=$(dirname $(pwd)) LOCALVERSION=-NetHunter
