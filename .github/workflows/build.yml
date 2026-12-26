@@ -1,0 +1,44 @@
+name: Buat Driver WiFi
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          depth: 1
+
+      - name: Siapkan Alat
+        run: |
+          sudo apt-get update && sudo apt-get install -y bc bison build-essential flex git libssl-dev libncurses5-dev python2 python3 wget zip
+          git clone --depth=1 https://github.com tc64
+          git clone --depth=1 https://github.com tc32
+
+      - name: Siapkan Kernel
+        run: |
+          export ARCH=arm64
+          export CROSS_COMPILE=$(pwd)/tc64/bin/aarch64-linux-android-
+          export CROSS_COMPILE_ARM32=$(pwd)/tc32/bin/arm-linux-androideabi-
+          sed -i 's/CONFIG_LOCALVERSION=.*/CONFIG_LOCALVERSION="-NetHunter"/g' arch/arm64/configs/nethunter_defconfig
+          make nethunter_defconfig LOCALVERSION=-NetHunter
+          make modules_prepare LOCALVERSION=-NetHunter
+
+      - name: Buat File Driver
+        run: |
+          git clone --depth=1 https://github.com /tmp/drv
+          cp -r /tmp/drv/RTL88x2BU-Linux-Driver mod_src
+          cd mod_src
+          sed -i 's/CONFIG_PLATFORM_I386_PC = y/CONFIG_PLATFORM_I386_PC = n/g' Makefile
+          sed -i 's/CONFIG_PLATFORM_ARM_ANDROID = n/CONFIG_PLATFORM_ARM_ANDROID = y/g' Makefile
+          export ARCH=arm64
+          export CROSS_COMPILE=$(dirname $(pwd))/tc64/bin/aarch64-linux-android-
+          make -j$(nproc) KSRC=$(dirname $(pwd)) LOCALVERSION=-NetHunter
+
+      - name: Simpan Hasil
+        uses: actions/upload-artifact@v4
+        with:
+          name: driver-wifi
+          path: mod_src/*.ko
