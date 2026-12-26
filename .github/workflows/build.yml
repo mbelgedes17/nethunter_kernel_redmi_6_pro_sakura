@@ -54,15 +54,9 @@ jobs:
           sed -i 's/CONFIG_PLATFORM_ARM_ANDROID = n/CONFIG_PLATFORM_ARM_ANDROID = y/g' Makefile
           python3 -c '
           p = "os_dep/linux/ioctl_cfg80211.c"
-          lines = open(p).readlines()
-          for i, l in enumerate(lines):
-              if "cfg80211_roamed(" in l and i > 1130 and i < 1180:
-                  for j in range(i-1, max(0, i-25), -1):
-                      if lines[j].lstrip().startswith("#if"):
-                          lines[j] = "#if 1\n"
-                          break
-                  break
-          open(p, "w").writelines(lines)
+          s = open(p).read()
+          s = s.replace("#include <drv_types.h>", "#include <drv_types.h>\n#define cfg80211_roamed(dev, ch, bssid, req, req_l, resp, resp_l, gfp) do { struct cfg80211_roam_info _ri = { .channel = (ch), .bssid = (bssid), .req_ie = (req), .req_ie_len = (req_l), .resp_ie = (resp), .resp_ie_len = (resp_l) }; cfg80211_roamed((dev), &_ri, (gfp)); } while(0)")
+          open(p, "w").write(s)
           '
           export ARCH=arm64
           export CROSS_COMPILE=$(dirname $(pwd))/tc64/bin/aarch64-linux-android-
