@@ -13,9 +13,10 @@ jobs:
 
       - name: Siapkan Alat
         run: |
-          sudo apt-get update && sudo apt-get install -y bc bison build-essential flex git libssl-dev libncurses5-dev python2 python3 wget zip
-          git clone --depth=1 https://github.com tc64
-          git clone --depth=1 https://github.com tc32
+          sudo apt-get update && sudo apt-get install -y bc bison build-essential flex git libssl-dev libncurses5-dev python3 wget zip
+          P="https://"
+          git clone --depth=1 ${P}github.com tc64
+          git clone --depth=1 ${P}github.com tc32
 
       - name: Siapkan Kernel
         run: |
@@ -28,7 +29,8 @@ jobs:
 
       - name: Buat File Driver
         run: |
-          git clone --depth=1 https://github.com /tmp/drv
+          P="https://"
+          git clone --depth=1 ${P}github.com /tmp/drv
           cp -r /tmp/drv/RTL88x2BU-Linux-Driver mod_src
           cd mod_src
           sed -i 's/CONFIG_PLATFORM_I386_PC = y/CONFIG_PLATFORM_I386_PC = n/g' Makefile
