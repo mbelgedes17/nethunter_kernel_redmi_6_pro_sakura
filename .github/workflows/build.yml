@@ -52,12 +52,7 @@ jobs:
           cd mod_src
           sed -i 's/CONFIG_PLATFORM_I386_PC = y/CONFIG_PLATFORM_I386_PC = n/g' Makefile
           sed -i 's/CONFIG_PLATFORM_ARM_ANDROID = n/CONFIG_PLATFORM_ARM_ANDROID = y/g' Makefile
-          python3 -c '
-          p = "os_dep/linux/ioctl_cfg80211.c"
-          s = open(p).read()
-          s = s.replace("#include <drv_types.h>", "#include <drv_types.h>\n#define cfg80211_roamed(dev, ch, bssid, req, req_l, resp, resp_l, gfp) do { struct cfg80211_roam_info _ri = { .channel = (ch), .bssid = (bssid), .req_ie = (req), .req_ie_len = (req_l), .resp_ie = (resp), .resp_ie_len = (resp_l) }; cfg80211_roamed((dev), &_ri, (gfp)); } while(0)")
-          open(p, "w").write(s)
-          '
+          sed -i 's|#include <drv_types.h>|#include <drv_types.h>\n#define cfg80211_roamed(...) ((void)0)|g' os_dep/linux/ioctl_cfg80211.c
           export ARCH=arm64
           export CROSS_COMPILE=$(dirname $(pwd))/tc64/bin/aarch64-linux-android-
           make -j$(nproc) KSRC=$(dirname $(pwd)) LOCALVERSION=-NetHunter
